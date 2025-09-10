@@ -1,103 +1,166 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState, useEffect } from "react";
+import { ViewMode } from "@/types/patient";
+import { usePatients } from "@/hooks/usePatients";
+import { getUniqueMedicalIssues } from "@/lib/api";
+import { SearchAndFilters } from "@/components/SearchAndFilters";
+import { PatientCard } from "@/components/PatientCard";
+import { PatientTable } from "@/components/PatientTable";
+import { Pagination } from "@/components/Pagination";
+import { LoadingSpinner, ErrorMessage } from "@/components/UI";
+
+export default function PatientDirectory() {
+  const [viewMode, setViewMode] = useState<ViewMode>("card");
+  const [allMedicalIssues, setAllMedicalIssues] = useState<string[]>([]);
+
+  const {
+    patients,
+    loading,
+    error,
+    pagination,
+    filters,
+    sorting,
+    setPage,
+    setLimit,
+    setSearch,
+    setMedicalIssue,
+    setAgeRange,
+    setSorting,
+    refreshData,
+  } = usePatients();
+
+  // Load unique medical issues for filter dropdown
+  useEffect(() => {
+    const loadMedicalIssues = async () => {
+      try {
+        const response = await fetch("/api/patients?limit=1000");
+        const data = await response.json();
+        const issues = getUniqueMedicalIssues(data.data);
+        setAllMedicalIssues(issues);
+      } catch (err) {
+        console.error("Failed to load medical issues:", err);
+      }
+    };
+
+    loadMedicalIssues();
+  }, []);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold">Patient Directory</h1>
+              <p className="text-blue-100 mt-2">
+                {pagination.total > 0
+                  ? `${pagination.total} Patient${
+                      pagination.total === 1 ? "" : "s"
+                    } Found`
+                  : "Manage your patient database"}
+              </p>
+            </div>
+            <div className="hidden sm:block">
+              <div className="bg-blue-500 bg-opacity-50 rounded-lg px-4 py-2">
+                <div className="text-sm font-medium">Total Patients</div>
+                <div className="text-2xl font-bold">{pagination.total}</div>
+              </div>
+            </div>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
+      </div>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="space-y-6">
+          {/* Search and Filters */}
+          <SearchAndFilters
+            search={filters.search}
+            medicalIssue={filters.medicalIssue}
+            ageMin={filters.ageMin}
+            ageMax={filters.ageMax}
+            viewMode={viewMode}
+            onSearchChange={setSearch}
+            onMedicalIssueChange={setMedicalIssue}
+            onAgeRangeChange={setAgeRange}
+            onViewModeChange={setViewMode}
+            medicalIssues={allMedicalIssues}
           />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+          {/* Loading State */}
+          {loading && (
+            <div className="flex justify-center py-12">
+              <LoadingSpinner size="lg" />
+            </div>
+          )}
+
+          {/* Error State */}
+          {error && <ErrorMessage message={error} onRetry={refreshData} />}
+
+          {/* Content */}
+          {!loading && !error && (
+            <>
+              {/* Card View */}
+              {viewMode === "card" && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {patients.map((patient) => (
+                    <PatientCard key={patient.patient_id} patient={patient} />
+                  ))}
+                </div>
+              )}
+
+              {/* Table View */}
+              {viewMode === "table" && (
+                <PatientTable
+                  patients={patients}
+                  sortField={sorting.field}
+                  sortDirection={sorting.direction}
+                  onSort={setSorting}
+                />
+              )}
+
+              {/* Empty State */}
+              {patients.length === 0 && (
+                <div className="text-center py-12">
+                  <svg
+                    className="mx-auto h-12 w-12 text-gray-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
+                  </svg>
+                  <h3 className="mt-2 text-sm font-medium text-gray-900">
+                    No patients found
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Try adjusting your search or filter criteria.
+                  </p>
+                </div>
+              )}
+
+              {/* Pagination */}
+              {patients.length > 0 && (
+                <Pagination
+                  currentPage={pagination.page}
+                  totalPages={pagination.totalPages}
+                  totalItems={pagination.total}
+                  itemsPerPage={pagination.limit}
+                  onPageChange={setPage}
+                  onItemsPerPageChange={setLimit}
+                />
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
