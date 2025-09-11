@@ -67,6 +67,9 @@ export default function PatientDirectory() {
             onAgeRangeChange={setAgeRange}
             onViewModeChange={setViewMode}
             medicalIssues={allMedicalIssues}
+            sortField={sorting.field}
+            sortDirection={sorting.direction}
+            onSortChange={setSorting}
           />
 
           {/* Loading State */}

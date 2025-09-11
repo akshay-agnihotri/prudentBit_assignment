@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { ViewMode } from "@/types/patient";
+import { ViewMode, PatientSortOptions } from "@/types/patient";
 
 interface SearchAndFiltersProps {
   search: string;
@@ -14,6 +13,9 @@ interface SearchAndFiltersProps {
   onAgeRangeChange: (min: number, max: number) => void;
   onViewModeChange: (mode: ViewMode) => void;
   medicalIssues: string[];
+  sortField?: PatientSortOptions["field"];
+  sortDirection?: PatientSortOptions["direction"];
+  onSortChange?: (field: PatientSortOptions["field"], direction: PatientSortOptions["direction"]) => void;
 }
 
 export function SearchAndFilters({
@@ -27,9 +29,10 @@ export function SearchAndFilters({
   onAgeRangeChange,
   onViewModeChange,
   medicalIssues,
+  sortField = "patient_name",
+  sortDirection = "asc",
+  onSortChange,
 }: SearchAndFiltersProps) {
-  const [showFilters, setShowFilters] = useState(false);
-
   // Get active filters for pills
   const activeFilters = [];
   if (medicalIssue) {
@@ -120,24 +123,31 @@ export function SearchAndFilters({
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-gray-700">Sort by:</span>
-            <select className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-              <option>option 1</option>
-              <option>option 2</option>
-              <option>Name</option>
-              <option>Age</option>
-              <option>Date</option>
+            <select 
+              value={sortField}
+              onChange={(e) => onSortChange?.(e.target.value as PatientSortOptions["field"], sortDirection)}
+              className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="patient_name">Name</option>
+              <option value="age">Age</option>
+              <option value="medical_issue">Medical Issue</option>
             </select>
           </div>
 
           <div className="flex items-center gap-2">
-            <select className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-              <option>option 1</option>
-              <option>option 2</option>
-              <option>Ascending</option>
-              <option>Descending</option>
+            <select 
+              value={sortDirection}
+              onChange={(e) => onSortChange?.(sortField, e.target.value as PatientSortOptions["direction"])}
+              className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
             </select>
             {/* Sort direction arrow */}
-            <button className="p-1 hover:bg-gray-200 rounded">
+            <button 
+              onClick={() => onSortChange?.(sortField, sortDirection === "asc" ? "desc" : "asc")}
+              className="p-1 hover:bg-gray-200 rounded"
+            >
               <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
               </svg>
@@ -180,102 +190,81 @@ export function SearchAndFilters({
         </div>
       )}
 
-      {/* Filter Toggle Button - Small button in bottom right area */}
-      <div className="absolute top-4 right-6">
-        <button
-          onClick={() => setShowFilters(!showFilters)}
-          className="inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded border border-gray-300 bg-white"
-        >
-          <svg
-            className="w-3 h-3"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-            />
-          </svg>
-          Filter
-        </button>
-      </div>
-
-      {/* Expandable Filters Panel */}
-      {showFilters && (
-        <div className="border-t border-gray-200 p-6 bg-gray-50">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Medical Issue Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Medical Issue
-              </label>
-              <select
-                value={medicalIssue}
-                onChange={(e) => onMedicalIssueChange(e.target.value)}
-                className="block w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              >
-                <option value="">All Issues</option>
-                {medicalIssues.map((issue) => (
-                  <option key={issue} value={issue}>
-                    {issue.charAt(0).toUpperCase() + issue.slice(1)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Age Range Filter */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Age Range: {ageMin} - {ageMax}
-              </label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="range"
-                  min="0"
-                  max="150"
-                  value={ageMin}
-                  onChange={(e) =>
-                    onAgeRangeChange(parseInt(e.target.value), ageMax)
-                  }
-                  className="flex-1"
-                />
-                <input
-                  type="range"
-                  min="0"
-                  max="150"
-                  value={ageMax}
-                  onChange={(e) =>
-                    onAgeRangeChange(ageMin, parseInt(e.target.value))
-                  }
-                  className="flex-1"
-                />
-              </div>
-              <div className="flex justify-between text-xs text-gray-500 mt-1">
-                <span>Min: {ageMin}</span>
-                <span>Max: {ageMax}</span>
-              </div>
-            </div>
-
-            {/* Clear Filters */}
-            <div className="flex items-end">
-              <button
-                onClick={() => {
-                  onMedicalIssueChange("");
+      {/* Filter Pills for Quick Access */}
+      <div className="px-6 py-3 bg-white border-b border-gray-200">
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Medical Issue Filter Pills */}
+          {medicalIssues.slice(0, 4).map((issue) => (
+            <button
+              key={issue}
+              onClick={() => onMedicalIssueChange(medicalIssue === issue ? "" : issue)}
+              className={`inline-flex items-center gap-1 px-3 py-1 text-sm rounded-full border transition-colors ${
+                medicalIssue === issue
+                  ? "bg-blue-100 text-blue-800 border-blue-300"
+                  : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
+              }`}
+            >
+              {issue.charAt(0).toUpperCase() + issue.slice(1)}
+              {medicalIssue === issue && (
+                <svg
+                  className="w-3 h-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              )}
+            </button>
+          ))}
+          
+          {/* Age Range Filter Pills */}
+          {[
+            { label: "0-18", min: 0, max: 18 },
+            { label: "19-35", min: 19, max: 35 },
+            { label: "36-50", min: 36, max: 50 },
+            { label: "50+", min: 50, max: 150 },
+          ].map((range) => (
+            <button
+              key={range.label}
+              onClick={() => {
+                if (ageMin === range.min && ageMax === range.max) {
                   onAgeRangeChange(0, 150);
-                  onSearchChange("");
-                  setShowFilters(false);
-                }}
-                className="w-full px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                Clear All Filters
-              </button>
-            </div>
-          </div>
+                } else {
+                  onAgeRangeChange(range.min, range.max);
+                }
+              }}
+              className={`inline-flex items-center gap-1 px-3 py-1 text-sm rounded-full border transition-colors ${
+                ageMin === range.min && ageMax === range.max
+                  ? "bg-blue-100 text-blue-800 border-blue-300"
+                  : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
+              }`}
+            >
+              {range.label}
+              {ageMin === range.min && ageMax === range.max && (
+                <svg
+                  className="w-3 h-3"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              )}
+            </button>
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }
