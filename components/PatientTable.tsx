@@ -181,11 +181,11 @@ export function PatientTable({
                     {patientInfo.age}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${issueColor}`}
+                    <div
+                      className={`w-fit inline-flex items-center px-[10px] py-[2px] rounded border text-xs font-medium gap-2 ${issueColor}`}
                     >
                       {patientInfo.medicalIssue}
-                    </span>
+                    </div>
                   </td>
                   <td className="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">
                     {patientInfo.address}
