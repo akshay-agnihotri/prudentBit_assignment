@@ -30,45 +30,65 @@ export function SearchAndFilters({
 }: SearchAndFiltersProps) {
   const [showFilters, setShowFilters] = useState(false);
 
+  // Get active filters for pills
+  const activeFilters = [];
+  if (medicalIssue) {
+    activeFilters.push({
+      label: medicalIssue.charAt(0).toUpperCase() + medicalIssue.slice(1),
+      onRemove: () => onMedicalIssueChange(""),
+    });
+  }
+  if (ageMin > 0 || ageMax < 150) {
+    activeFilters.push({
+      label: `Age: ${ageMin}-${ageMax}`,
+      onRemove: () => onAgeRangeChange(0, 150),
+    });
+  }
+
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 font-manrope">
-      {/* Search and View Toggle */}
-      <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-        <div className="flex-1 w-full sm:max-w-md">
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <svg
-                className="h-5 w-5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-            <input
-              type="text"
-              className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Search patients..."
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-            />
-          </div>
+    <div className="bg-white">
+      {/* Top Row - View Modes and Active Filters */}
+      <div className="flex items-center justify-between px-6 py-3 border-b border-gray-200">
+        {/* Left Side - View Toggle */}
+        <div className="flex items-center">
+          <button
+            onClick={() => onViewModeChange("table")}
+            className={`px-3 py-1 text-sm font-medium border-b-2 transition-colors ${
+              viewMode === "table"
+                ? "text-blue-600 border-blue-600"
+                : "text-gray-500 border-transparent hover:text-gray-700"
+            }`}
+          >
+            Table View
+          </button>
+          <button
+            onClick={() => onViewModeChange("card")}
+            className={`ml-6 px-3 py-1 text-sm font-medium border-b-2 transition-colors ${
+              viewMode === "card"
+                ? "text-blue-600 border-blue-600"
+                : "text-gray-500 border-transparent hover:text-gray-700"
+            }`}
+          >
+            Card View
+          </button>
         </div>
 
-        <div className="flex items-center gap-4">
-          {/* Filter Toggle */}
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          >
+        {/* Right Side - Active Filters Indicator */}
+        <div className="flex items-center text-sm text-gray-600">
+          <svg className="w-4 h-4 mr-1 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
+          </svg>
+          Active Filters: {activeFilters.length}
+        </div>
+      </div>
+
+      {/* Main Search and Controls Row */}
+      <div className="flex items-center justify-between px-6 py-4 bg-gray-50 border-b border-gray-200">
+        {/* Left Side - Search */}
+        <div className="relative w-80">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg
-              className="w-4 h-4 mr-2"
+              className="h-4 w-4 text-gray-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -77,86 +97,125 @@ export function SearchAndFilters({
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeWidth={2}
-                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.207A1 1 0 013 6.5V4z"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            Filters
-            {(medicalIssue || ageMin > 0 || ageMax < 150) && (
-              <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                Active
-              </span>
-            )}
-          </button>
+          </div>
+          <input
+            type="text"
+            className="block w-full pl-10 pr-3 py-2 text-sm border border-gray-300 rounded-md bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Search..."
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+          {/* Search dropdown arrow */}
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
 
-          {/* View Mode Toggle */}
-          <div className="flex items-center border border-gray-300 rounded-md overflow-hidden">
-            <button
-              onClick={() => onViewModeChange("card")}
-              className={`px-3 py-2 text-sm font-medium transition-colors ${
-                viewMode === "card"
-                  ? "bg-blue-500 text-white"
-                  : "bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-              title="Card View"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-                />
-              </svg>
-            </button>
-            <button
-              onClick={() => onViewModeChange("table")}
-              className={`px-3 py-2 text-sm font-medium transition-colors ${
-                viewMode === "table"
-                  ? "bg-blue-500 text-white"
-                  : "bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-              title="Table View"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 6h16M4 10h16M4 14h16M4 18h16"
-                />
+        {/* Right Side - Sort Controls */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium text-gray-700">Sort by:</span>
+            <select className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              <option>option 1</option>
+              <option>option 2</option>
+              <option>Name</option>
+              <option>Age</option>
+              <option>Date</option>
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+              <option>option 1</option>
+              <option>option 2</option>
+              <option>Ascending</option>
+              <option>Descending</option>
+            </select>
+            {/* Sort direction arrow */}
+            <button className="p-1 hover:bg-gray-200 rounded">
+              <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
               </svg>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Filters Panel */}
+      {/* Active Filter Pills Row */}
+      {activeFilters.length > 0 && (
+        <div className="px-6 py-3 bg-white border-b border-gray-200">
+          <div className="flex items-center gap-2 flex-wrap">
+            {activeFilters.map((filter, index) => (
+              <div
+                key={index}
+                className="inline-flex items-center gap-2 px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full border border-gray-200"
+              >
+                <span className="text-xs font-medium">{filter.label}</span>
+                <button
+                  onClick={filter.onRemove}
+                  className="hover:bg-gray-200 rounded-full p-0.5 transition-colors"
+                >
+                  <svg
+                    className="w-3 h-3"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Filter Toggle Button - Small button in bottom right area */}
+      <div className="absolute top-4 right-6">
+        <button
+          onClick={() => setShowFilters(!showFilters)}
+          className="inline-flex items-center gap-1 px-2 py-1 text-xs text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded border border-gray-300 bg-white"
+        >
+          <svg
+            className="w-3 h-3"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+            />
+          </svg>
+          Filter
+        </button>
+      </div>
+
+      {/* Expandable Filters Panel */}
       {showFilters && (
-        <div className="border-t border-gray-200 pt-4 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="border-t border-gray-200 p-6 bg-gray-50">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Medical Issue Filter */}
             <div>
-              <label
-                htmlFor="medical-issue"
-                className="block text-sm font-medium text-gray-700 mb-2"
-              >
+              <label className="block text-sm font-medium text-gray-700 mb-2">
                 Medical Issue
               </label>
               <select
-                id="medical-issue"
                 value={medicalIssue}
                 onChange={(e) => onMedicalIssueChange(e.target.value)}
-                className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                className="block w-full px-3 py-2 text-sm border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="">All Issues</option>
                 {medicalIssues.map((issue) => (
@@ -207,10 +266,11 @@ export function SearchAndFilters({
                   onMedicalIssueChange("");
                   onAgeRangeChange(0, 150);
                   onSearchChange("");
+                  setShowFilters(false);
                 }}
-                className="w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                Clear Filters
+                Clear All Filters
               </button>
             </div>
           </div>

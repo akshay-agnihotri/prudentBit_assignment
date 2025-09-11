@@ -53,7 +53,7 @@ export default function PatientDirectory() {
       <Header />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-[1728px] mx-auto px-4 sm:px-6 lg:px-8 py-8 bg-white">
         <div className="space-y-6">
           {/* Search and Filters */}
           <SearchAndFilters
