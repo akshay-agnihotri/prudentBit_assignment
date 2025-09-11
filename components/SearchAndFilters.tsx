@@ -31,7 +31,7 @@ export function SearchAndFilters({
   const [showFilters, setShowFilters] = useState(false);
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4">
+    <div className="bg-white rounded-lg border border-gray-200 p-6 space-y-4 font-manrope">
       {/* Search and View Toggle */}
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
         <div className="flex-1 w-full sm:max-w-md">

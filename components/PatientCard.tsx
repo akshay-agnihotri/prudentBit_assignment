@@ -28,15 +28,15 @@ export function PatientCard({ patient }: PatientCardProps) {
     "bg-gray-100 text-gray-800";
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-md transition-shadow">
+    <div className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-md transition-shadow font-manrope">
       {/* Header with photo and basic info */}
       <div className="flex items-start gap-4 mb-4">
-        <PatientAvatar 
-          photoUrl={patientInfo.photoUrl} 
-          name={patientInfo.name} 
-          size="lg" 
+        <PatientAvatar
+          photoUrl={patientInfo.photoUrl}
+          name={patientInfo.name}
+          size="lg"
         />
-        
+
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-gray-900 truncate">
             {patientInfo.name}

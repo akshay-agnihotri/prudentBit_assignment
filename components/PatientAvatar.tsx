@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 interface PatientAvatarProps {
   photoUrl: string | null;
@@ -28,6 +28,17 @@ export function PatientAvatar({
     lg: 48,
   };
 
+  // Validate URL format
+  const isValidUrl = useMemo(() => {
+    if (!photoUrl) return false;
+    try {
+      new URL(photoUrl);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [photoUrl]);
+
   const initials = name
     .split(" ")
     .map((n) => n[0])
@@ -35,11 +46,13 @@ export function PatientAvatar({
     .substring(0, 2)
     .toUpperCase();
 
+  const shouldShowImage = photoUrl && isValidUrl && !imageError;
+
   return (
     <div
       className={`relative ${sizeClasses[size]} rounded-full overflow-hidden bg-gray-100 flex-shrink-0`}
     >
-      {photoUrl && !imageError ? (
+      {shouldShowImage ? (
         <Image
           src={photoUrl}
           alt={name}
@@ -47,6 +60,7 @@ export function PatientAvatar({
           height={sizePixels[size]}
           className="object-cover w-full h-full"
           onError={() => setImageError(true)}
+          unoptimized // Add this to handle external URLs more reliably
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-500 text-white font-medium">

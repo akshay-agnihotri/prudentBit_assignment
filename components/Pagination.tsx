@@ -59,7 +59,7 @@ export function Pagination({
   }
 
   return (
-    <div className="bg-white px-4 py-3 border border-gray-200 rounded-lg">
+    <div className="bg-white px-4 py-3 border border-gray-200 rounded-lg font-manrope">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Items per page selector */}
         <div className="flex items-center gap-2">

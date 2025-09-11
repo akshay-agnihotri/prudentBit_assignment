@@ -9,6 +9,7 @@ import { PatientCard } from "@/components/PatientCard";
 import { PatientTable } from "@/components/PatientTable";
 import { Pagination } from "@/components/Pagination";
 import { LoadingSpinner, ErrorMessage } from "@/components/UI";
+import Header from "@/components/Header";
 
 export default function PatientDirectory() {
   const [viewMode, setViewMode] = useState<ViewMode>("card");
@@ -49,28 +50,7 @@ export default function PatientDirectory() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold">Patient Directory</h1>
-              <p className="text-blue-100 mt-2">
-                {pagination.total > 0
-                  ? `${pagination.total} Patient${
-                      pagination.total === 1 ? "" : "s"
-                    } Found`
-                  : "Manage your patient database"}
-              </p>
-            </div>
-            <div className="hidden sm:block">
-              <div className="bg-blue-500 bg-opacity-50 rounded-lg px-4 py-2">
-                <div className="text-sm font-medium">Total Patients</div>
-                <div className="text-2xl font-bold">{pagination.total}</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Header />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
