@@ -28,9 +28,9 @@ export function PatientCard({ patient }: PatientCardProps) {
     "bg-gray-100 text-gray-800";
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-md transition-shadow font-manrope">
+    <div className="bg-white shadow-sm hover:shadow-md transition-shadow rounded-lg">
       {/* Header with photo and basic info */}
-      <div className="flex items-start gap-4 mb-4">
+      <div className="flex items-center gap-4 p-4 bg-[#B5D1FE82] rounded-t-lg ">
         <PatientAvatar
           photoUrl={patientInfo.photoUrl}
           name={patientInfo.name}
@@ -38,21 +38,26 @@ export function PatientCard({ patient }: PatientCardProps) {
         />
 
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-gray-900 truncate">
+          <p className="font-manrope font-semibold text-base leading-[100%] tracking-[0] text-[#191D23]">
             {patientInfo.name}
-          </h3>
-          <p className="text-sm text-gray-500">{patientInfo.age} years old</p>
+          </p>
+          <p className="text-sm text-[#191D23]">{patientInfo.id}</p>
         </div>
 
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${issueColor}`}
-        >
-          {patientInfo.medicalIssue}
+        <span className="flex items-center justify-center w-[67px] h-[31px] bg-blue-500 rounded-full px-[11px] py-[6px] text-white font-manrope font-semibold text-xs leading-4">
+          Age: {patientInfo.age}
         </span>
       </div>
 
       {/* Contact Information */}
-      <div className="space-y-2">
+      <div className="p-4 flex flex-col gap-3 ">
+        
+        <div
+          className={`w-fit inline-flex items-center px-[10px] py-[2px] rounded border text-xs font-medium gap-2 ${issueColor}`}
+        >
+          {patientInfo.medicalIssue}
+        </div>
+
         <div className="flex items-center gap-2 text-sm">
           <svg
             className="w-4 h-4 text-gray-400 flex-shrink-0"
