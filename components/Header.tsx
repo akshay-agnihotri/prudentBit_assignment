@@ -5,7 +5,7 @@ import React from "react";
 const Header = () => {
   const { pagination } = usePatients();
   return (
-    <div className="max-w-[1750px] relative lg:h-[152px] py-[23px] lg:py-0  flex items-center justify-between mx-auto bg-[var(--primary-blue)]  overflow-hidden">
+    <div className="max-w-[1728px] relative lg:h-[152px] py-[23px] lg:py-0  flex items-center justify-between mx-auto bg-[var(--primary-blue)]  overflow-hidden">
       <div className="relative z-[10] flex flex-col gap-[8px] pl-[41px] text-white">
         <h1 className="font-manrope text-2xl sm:text-3xl lg:text-[40px] font-bold leading-[100%] tracking-[0%]  lg:h-[55px]">
           Patient Directory
