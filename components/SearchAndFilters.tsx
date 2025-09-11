@@ -15,7 +15,10 @@ interface SearchAndFiltersProps {
   medicalIssues: string[];
   sortField?: PatientSortOptions["field"];
   sortDirection?: PatientSortOptions["direction"];
-  onSortChange?: (field: PatientSortOptions["field"], direction: PatientSortOptions["direction"]) => void;
+  onSortChange?: (
+    field: PatientSortOptions["field"],
+    direction: PatientSortOptions["direction"]
+  ) => void;
 }
 
 export function SearchAndFilters({
@@ -51,7 +54,7 @@ export function SearchAndFilters({
   return (
     <div className="bg-white">
       {/* Top Row - View Modes and Active Filters */}
-      <div className="flex items-center justify-between px-6 py-3 border-b border-gray-200">
+      <div className="flex items-center justify-between px-6 py-3">
         {/* Left Side - View Toggle */}
         <div className="flex items-center">
           <button
@@ -77,21 +80,31 @@ export function SearchAndFilters({
         </div>
 
         {/* Right Side - Active Filters Indicator */}
-        <div className="flex items-center text-sm text-gray-600">
-          <svg className="w-4 h-4 mr-1 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-            <path fillRule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clipRule="evenodd" />
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          <svg
+            className="w-4 h-4 text-blue-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M4 6h16M7 12h10m-7 6h4"
+            />
           </svg>
-          Active Filters: {activeFilters.length}
+          <p>Active Filters: {activeFilters.length}</p>
         </div>
       </div>
 
       {/* Main Search and Controls Row */}
-      <div className="flex items-center justify-between px-6 py-4 bg-gray-50 border-b border-gray-200">
+      <div className="flex items-center justify-between gap-4 px-6 py-4">
         {/* Left Side - Search */}
-        <div className="relative w-80">
+        <div className="relative flex-1">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg
-              className="h-4 w-4 text-gray-400"
+              className="h-4 w-4 text-blue-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -106,59 +119,69 @@ export function SearchAndFilters({
           </div>
           <input
             type="text"
-            className="block w-full pl-10 pr-3 py-2 text-sm border border-gray-300 rounded-md bg-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="block w-full pl-10 pr-3 py-2 text-sm border border-gray-300 rounded-md bg-white placeholder-blue-400 text-black focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Search..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
           />
-          {/* Search dropdown arrow */}
+          {/* Search filter icon */}
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            <svg
+              className="w-4 h-4 text-blue-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M7 12h10m-7 6h4"
+              />
             </svg>
           </div>
         </div>
 
         {/* Right Side - Sort Controls */}
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium text-gray-700">Sort by:</span>
-            <select 
-              value={sortField}
-              onChange={(e) => onSortChange?.(e.target.value as PatientSortOptions["field"], sortDirection)}
-              className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="patient_name">Name</option>
-              <option value="age">Age</option>
-              <option value="medical_issue">Medical Issue</option>
-            </select>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <select 
-              value={sortDirection}
-              onChange={(e) => onSortChange?.(sortField, e.target.value as PatientSortOptions["direction"])}
-              className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="asc">Ascending</option>
-              <option value="desc">Descending</option>
-            </select>
-            {/* Sort direction arrow */}
-            <button 
-              onClick={() => onSortChange?.(sortField, sortDirection === "asc" ? "desc" : "asc")}
-              className="p-1 hover:bg-gray-200 rounded"
-            >
-              <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-              </svg>
-            </button>
-          </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium text-gray-700">Sort by:</span>
+          <select
+            id="sort-field"
+            name="sortField"
+            value={sortField}
+            onChange={(e) =>
+              onSortChange?.(
+                e.target.value as PatientSortOptions["field"],
+                sortDirection
+              )
+            }
+            className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-700 min-w-[120px]"
+          >
+            <option value="patient_name">Name</option>
+            <option value="age">Age</option>
+            <option value="medical_issue">Medical Issue</option>
+          </select>
+          <select
+            id="sort-direction"
+            name="sortDirection"
+            value={sortDirection}
+            onChange={(e) =>
+              onSortChange?.(
+                sortField,
+                e.target.value as PatientSortOptions["direction"]
+              )
+            }
+            className="text-sm border border-gray-300 rounded-md px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-700 min-w-[120px]"
+          >
+            <option value="asc">Ascending</option>
+            <option value="desc">Descending</option>
+          </select>
         </div>
       </div>
 
       {/* Active Filter Pills Row */}
       {activeFilters.length > 0 && (
-        <div className="px-6 py-3 bg-white border-b border-gray-200">
+        <div className="px-6 py-3 bg-white">
           <div className="flex items-center gap-2 flex-wrap">
             {activeFilters.map((filter, index) => (
               <div
@@ -191,13 +214,15 @@ export function SearchAndFilters({
       )}
 
       {/* Filter Pills for Quick Access */}
-      <div className="px-6 py-3 bg-white border-b border-gray-200">
+      <div className="px-6 py-3 bg-white">
         <div className="flex items-center gap-2 flex-wrap">
           {/* Medical Issue Filter Pills */}
           {medicalIssues.slice(0, 4).map((issue) => (
             <button
               key={issue}
-              onClick={() => onMedicalIssueChange(medicalIssue === issue ? "" : issue)}
+              onClick={() =>
+                onMedicalIssueChange(medicalIssue === issue ? "" : issue)
+              }
               className={`inline-flex items-center gap-1 px-3 py-1 text-sm rounded-full border transition-colors ${
                 medicalIssue === issue
                   ? "bg-blue-100 text-blue-800 border-blue-300"
@@ -222,7 +247,7 @@ export function SearchAndFilters({
               )}
             </button>
           ))}
-          
+
           {/* Age Range Filter Pills */}
           {[
             { label: "0-18", min: 0, max: 18 },
